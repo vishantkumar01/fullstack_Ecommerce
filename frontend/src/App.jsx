@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import ProductList from "../pages/ProductList.jsx";
-import ProductDetail from "../pages/ProductDetail.jsx";
+import ProductList from "./pages/ProductList.jsx";
+import ProductDetail from "./pages/ProductDetail.jsx";
 
 const App = () => {
   return (

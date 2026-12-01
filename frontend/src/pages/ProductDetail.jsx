@@ -52,6 +52,7 @@ function ProductDetail() {
               <p className="text-[2.5vh]">Price:- {product.price}</p>
               <p className="text-[2.5vh]">description:- {product.description}</p>
               <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors duration-300">Add to Cart</button>
+              <a href="/" className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition-colors duration-300 ml-2">Back to Home</a>
             </div>
           </div>
         ))
