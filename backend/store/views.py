@@ -49,6 +49,29 @@ def add_to_cart(request):
 
     return Response({'message': 'Product added to cart successfully.','cart': CartSerializer(cart).data})
 
+
+
+@api_view(['POST'])
+def update_cart(request):
+    item_id = request.data.get('item_id')
+    quantity = request.data.get('quantity')
+
+    if not item_id or not quantity:
+        return Response({'error': 'item_id and quantity are required.'}, status=400)
+
+    try:
+        item = CartItem.objects.get(id=item_id)
+        if int(quantity) <= 0:
+           item.delete()
+           return Response({'error': 'quantity must be greater than 0. Item removed from cart.'}, status=400)
+        item.quantity = quantity
+        item.save()
+        return Response({'message': 'Cart item updated successfully.', 'cart': CartSerializer(item.cart).data})
+    except CartItem.DoesNotExist:
+        return Response({'error': 'Cart item not found.'}, status=404)
+
+    
+
 @api_view(['POST'])
 def remove_from_cart(request):
     item_id = request.data.get('item_id')

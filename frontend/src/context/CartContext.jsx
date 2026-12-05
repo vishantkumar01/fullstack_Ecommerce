@@ -1,51 +1,60 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useState } from "react";
 
-const CartContext = createContext();
+export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
 
-  // Add a function to add items to the cart
+  // Add product to cart
   const addToCart = (item) => {
+    const existingItem = cartItems.find(
+      (cartItem) => cartItem.product.id === item.id,
+    );
 
-    const existingItem = cartItems.find((item) => item.id === item.id);
     if (existingItem) {
-      // If the item already exists in the cart, update its quantity
       setCartItems((prevItems) =>
-        prevItems.map((item) =>
-          item.id === item.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
+        prevItems.map((cartItem) =>
+          cartItem.product.id === item.id
+            ? { ...cartItem, quantity: cartItem.quantity + 1 }
+            : cartItem,
+        ),
       );
-    } 
-    else {
-      // If the item doesn't exist in the cart, add it with a quantity of 1
-      setCartItems([...cartItems,{product: item, quantity: 1}]);
+    } else {
+      setCartItems((prevItems) => [
+        ...prevItems,
+        { product: item, quantity: 1 },
+      ]);
     }
   };
 
-  // Add a function to remove items from the cart
+  // Remove product
   const removeFromCart = (id) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== id));
+    setCartItems((prevItems) =>
+      prevItems.filter((item) => item.product.id !== id),
+    );
   };
 
-  //update quantity of item in cart
+  // Update quantity
   const updateCartItemQuantity = (id, quantity) => {
+    if (quantity < 1) return;
 
-    if (quantity <= 1) {
-    setCartItems((items) =>
-      items.map((item) =>
-        item.id === id ? { ...item, quantity } : item
-      )
+    setCartItems((prevItems) =>
+      prevItems.map((item) =>
+        item.product.id === id ? { ...item, quantity } : item,
+      ),
     );
-  }
-}
-
+  };
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateCartItemQuantity }}>
+    <CartContext.Provider
+      value={{
+        cartItems,
+        addToCart,
+        removeFromCart,
+        updateCartItemQuantity,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
-}
+};
