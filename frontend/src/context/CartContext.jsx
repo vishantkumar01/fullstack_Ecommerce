@@ -1,54 +1,133 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
 
 export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
+  const BASEURL = import.meta.env.VITE_Django_BASE_URL;
   const [cartItems, setCartItems] = useState([]);
+  const [total, setTotal] = useState(0);
 
-  // Add product to cart
-  const addToCart = (item) => {
-    const existingItem = cartItems.find(
-      (cartItem) => cartItem.product.id === item.id,
-    );
+  // fetch cart items
 
-    if (existingItem) {
-      setCartItems((prevItems) =>
-        prevItems.map((cartItem) =>
-          cartItem.product.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem,
-        ),
-      );
-    } else {
-      setCartItems((prevItems) => [
-        ...prevItems,
-        { product: item, quantity: 1 },
-      ]);
+  const fetchCart = async () => {
+    try {
+      const response = await fetch(`${BASEURL}/api/cart/`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch cart items");
+      }
+      const data = await response.json();
+      console.log("data", data);
+      setCartItems(data.items || []);
+      setTotal(data.total_price || 0);
+    } catch (error) {
+      console.error("Error fetching cart items:", error);
     }
   };
 
-  // Remove product
-  const removeFromCart = (id) => {
-    setCartItems((prevItems) =>
-      prevItems.filter((item) => item.product.id !== id),
-    );
+  useEffect(() => {
+    fetchCart();
+  }, []);
+
+  // add to cart
+
+  const addToCart = async (item) => {
+    try {
+      const response = await fetch(`${BASEURL}/api/cart/add/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ product_id: item.id }),
+      });
+
+      console.log("Adding item to cart:", item);
+
+      fetchCart(); // Refresh cart after adding an item
+
+      if (!response.ok) {
+        throw new Error("Failed to add item to cart");
+      }
+
+      const data = await response.json();
+      setCartItems(data.cart.items || []);
+      setTotal(data.total_price || 0);
+      // console.log("Item added to cart:", data.cart.items[0].id);
+    } catch (error) {
+      console.error("Error adding item to cart:", error);
+    }
   };
 
-  // Update quantity
-  const updateCartItemQuantity = (id, quantity) => {
-    if (quantity < 1) return;
+  // Remove from cart
 
-    setCartItems((prevItems) =>
-      prevItems.map((item) =>
-        item.product.id === id ? { ...item, quantity } : item,
-      ),
-    );
+  const removeFromCart = async (item_id) => {
+    try {
+      const response = await fetch(`${BASEURL}/api/cart/remove/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          item_id: item_id,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to remove item");
+      }
+
+      console.log("Remove Response:", data);
+
+      await fetchCart();
+    } catch (error) {
+      console.error("Error removing item:", error);
+    }
+  };
+
+  // update quantity
+
+  const updateCartItemQuantity = async (item_id, quantity) => {
+    if (quantity < 1) {
+      await removeFromCart(item_id);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${BASEURL}/api/cart/update/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          item_id: item_id,
+          quantity: quantity,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to update quantity");
+      }
+
+      await fetchCart();
+    } catch (error) {
+      console.error("Error updating cart quantity:", error);
+    }
+  };
+
+  const clearCart = () => {
+    setCartItems([]);
+    setTotal(0);
   };
 
   return (
     <CartContext.Provider
       value={{
+        clearCart,
         cartItems,
+        total,
         addToCart,
         removeFromCart,
         updateCartItemQuantity,
@@ -57,4 +136,4 @@ export const CartProvider = ({ children }) => {
       {children}
     </CartContext.Provider>
   );
-};
+};;

@@ -1,14 +1,15 @@
 import { useContext } from "react";
 import { CartContext } from "../context/CartContext.jsx";
+import { Link } from "react-router-dom";
 
 function CartPage() {
-  const { cartItems, removeFromCart, updateCartItemQuantity } =
+  const { cartItems, total, removeFromCart, updateCartItemQuantity } =
     useContext(CartContext);
 
-  const total = cartItems.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0,
-  );
+    console.log("Cart Items:", cartItems);
+
+    const BASEURL = import.meta.env.VITE_Django_BASE_URL;
+    console.log("Cart Items:", cartItems);
 
   return (
     <div className="container mx-auto p-4">
@@ -23,19 +24,27 @@ function CartPage() {
               key={item.id}
               className="flex items-center justify-between mb-4 border-b pb-4"
             >
+              {console.log(item, "cart item from cart page")}
               <div>
-                <h2 className="text-lg font-semibold">{item.product.name}</h2>
+                <div>
+                  <img
+                    src={`${BASEURL}${item.ProductImage}`}
+                    alt={item.product.name}
+                    className="w-24 h-24 object-cover mb-2"
+                  />
+                </div>
+                <h2 className="text-lg font-semibold">{item.ProductName}</h2>
 
-                <p>Price: ₹{item.product.price}</p>
+                <p>Price: ₹{item.ProductPrice}</p>
                 <p>Quantity: {item.quantity}</p>
-                <p>Subtotal: ₹{item.product.price * item.quantity}</p>
+                <p>Subtotal: ₹{item.ProductPrice * item.quantity}</p>
               </div>
 
               <div className="flex items-center">
                 <button
                   disabled={item.quantity <= 1}
                   onClick={() =>
-                    updateCartItemQuantity(item.product.id, item.quantity - 1)
+                    updateCartItemQuantity(item.id, item.quantity - 1)
                   }
                   className="bg-gray-300 px-3 py-1 rounded mr-2 disabled:opacity-50"
                 >
@@ -44,15 +53,21 @@ function CartPage() {
 
                 <button
                   onClick={() =>
-                    updateCartItemQuantity(item.product.id, item.quantity + 1)
+                    updateCartItemQuantity
+                    (item.id, item.quantity + 1)
                   }
                   className="bg-gray-300 px-3 py-1 rounded mr-2"
                 >
-                  +
+                  +{" "}
+                  {console.log(
+                    "plus caluelation:- ",
+                    item.id,
+                    item.quantity + 1,
+                  )}
                 </button>
 
                 <button
-                  onClick={() => removeFromCart(item.product.id)}
+                  onClick={() => removeFromCart(item.id)}
                   className="bg-red-500 text-white px-4 py-2 rounded"
                 >
                   Remove
@@ -61,7 +76,13 @@ function CartPage() {
             </div>
           ))}
 
-          <h2 className="text-xl font-bold">Total: ₹{total.toFixed(2)}</h2>
+          <h2 className="text-xl font-bold">Total: ₹{total}</h2>
+          <Link
+            to="/checkout"
+            className="bg-blue-500 text-white px-4 py-2 rounded mt-4 inline-block"
+          >
+            Proceed to Checkout
+          </Link>
         </div>
       )}
     </div>
